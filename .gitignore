@@ -1,0 +1,40 @@
+# Environment files
+.env
+.env.local
+.env.*
+
+# Local Docker Compose overrides
+docker-compose.local.yml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+.vs/
+
+# Logs
+*.log
+
+# Loki data
+loki/chunks/
+loki/rules/
+
+# Grafana data
+grafana-data/
+
+# MongoDB data
+mongodb-data/
+
+# RabbitMQ data
+rabbitmq-data/
+
+# Vault data
+vault/data/
+
+# Temporary files
+*.tmp
+*.temp
+*~
