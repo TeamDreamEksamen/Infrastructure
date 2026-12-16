@@ -1,1 +1,399 @@
 
+# FITLIFE DIGITAL - DOCKER COMPOSE
+# Starter hele FitLife-platformen: docker compose up -d
+#
+# Miljøvariabler hentes fra:
+# - Lokal .env-fil
+# - Miljøvariabler i GitHub Actions
+#
+# GitHub Secrets indlæses ikke automatisk lokalt.
+
+services:
+
+  # MONGODB: Én MongoDB-instans med separate databaser.
+  #
+  # Databaser:
+  # - FitLifeIdentity
+  # - HoldDb
+  # - FitLifeMedlemskab
+  # - FitLifeProgression
+  #
+  # Data gemmes permanent i mongodb_data.
+
+  mongodb:
+    image: mongo:7
+    container_name: fitlife_mongodb
+
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?MONGO_ROOT_USER mangler}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD mangler}
+
+    volumes:
+      - mongodb_data:/data/db
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --username "$$MONGO_INITDB_ROOT_USERNAME"
+          --password "$$MONGO_INITDB_ROOT_PASSWORD"
+          --authenticationDatabase admin
+          --eval 'db.adminCommand({ping:1}).ok'
+          | grep -q 1
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+    restart: unless-stopped
+
+    networks:
+      - fitlife_internal
+
+
+
+  # RABBITMQ: Asynkron kommunikation mellem microservices.
+  #
+  # 5672: Intern AMQP-kommunikation.
+  # 15672: Management UI.
+  #
+  # Management UI:
+  # http://localhost:15672
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: fitlife_rabbitmq
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?RABBITMQ_USER mangler}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?RABBITMQ_PASSWORD mangler}
+
+    ports:
+      - "127.0.0.1:15672:15672"
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+    healthcheck:
+      test:
+        - CMD
+        - rabbitmq-diagnostics
+        - -q
+        - ping
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+    restart: unless-stopped
+
+    networks:
+      - fitlife_internal
+
+
+  # IDENTITY MICROSERVICE
+  # Håndterer:
+  # - Login
+  # - Registrering
+  # - JWT-tokenudstedelse
+  # - Brugerroller
+  #
+  # Database: FitLifeIdentity
+  #
+  # JwtSettings__Key skal matche nøglen i
+  # Hold, Medlemskab og Progression.
+
+  identity:
+    image: ${IDENTITY_IMAGE:-signe92/fitlife-identity:1.0.0}
+    container_name: fitlife_identity
+
+    expose:
+      - "8080"
+
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Development
+
+      MongoDbSettings__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/FitLifeIdentity?authSource=admin"
+
+      JwtSettings__Key: ${JWT_KEY:?JWT_KEY mangler}
+      JwtSettings__Issuer: FitLife.Identity
+      JwtSettings__Audience: FitLife
+      JwtSettings__ExpiryMinutes: "60"
+
+      SeedAdmin__Email: ${SEED_ADMIN_EMAIL:-admin@fitlife.dk}
+      SeedAdmin__Password: ${SEED_ADMIN_PASSWORD:?SEED_ADMIN_PASSWORD mangler}
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    networks:
+      - fitlife_internal
+
+
+  # HOLD MICROSERVICE
+  # Håndterer:
+  # - Holdoversigt
+  # - Booking
+  # - Afmelding
+  # - Ventelister
+  #
+  # Database: HoldDb
+
+  hold:
+    image: ${HOLD_IMAGE:-sophkiesbye/fitlife-hold:1.0.0}
+    container_name: fitlife_hold
+
+    expose:
+      - "8080"
+
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Development
+
+      MongoDb__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin"
+      MongoDb__DatabaseName: HoldDb
+
+      JwtSettings__Key: ${JWT_KEY}
+      JwtSettings__Issuer: FitLife.Identity
+      JwtSettings__Audience: FitLife
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    networks:
+      - fitlife_internal
+
+
+  # MEDLEMSKAB MICROSERVICE
+  # Håndterer:
+  # - Medlemsprofiler
+  # - Medlemsoprettelse
+  # - Medlemsoplysninger
+  # - Medlemskabstyper
+  # - Medlemsstatus
+  #
+  # Database: FitLifeMedlemskab
+
+  medlemskab:
+    image: ${MEDLEMSKAB_IMAGE:-cornman00/fitlife-medlemskab:1.0.0}
+    platform: linux/amd64
+    container_name: fitlife_medlemskab
+
+    expose:
+      - "8080"
+
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Development
+
+      MongoDB__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin"
+      MongoDB__DatabaseName: FitLifeMedlemskab
+
+      JwtSettings__Key: ${JWT_KEY}
+      JwtSettings__Issuer: FitLife.Identity
+      JwtSettings__Audience: FitLife
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    networks:
+      - fitlife_internal
+
+
+  # PROGRESSION MICROSERVICE
+  # Håndterer:
+  # - Træningsregistrering
+  # - Træningshistorik
+  # - Progression
+  # - Personlige rekorder
+  #
+  # Database: FitLifeProgression
+
+  progression:
+    image: ${PROGRESSION_IMAGE:-cornman00/fitlife-progression:1.0.0}
+    platform: linux/amd64
+    container_name: fitlife_progression
+
+    expose:
+      - "8080"
+
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Development
+
+      MongoDb__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin"
+      MongoDb__DatabaseName: FitLifeProgression
+
+      JwtSettings__Key: ${JWT_KEY}
+      JwtSettings__Issuer: FitLife.Identity
+      JwtSettings__Audience: FitLife
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    networks:
+      - fitlife_internal
+
+
+  # FITLIFE FRONTEND
+  # Blazor WebAssembly Standalone.
+  #
+  # Implementerede sider:
+  # - Forside
+  # - Login
+  # - Opret medlem
+  # - Oversigt
+  # - Medlemsprofil
+  # - Mit Center
+  # - Progression
+  # - Hold
+  #
+  # Serveres gennem NGINX.
+  #
+  # Forudsætter, at frontend-image lytter på port 80.
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-sophkiesbye/fitlife-frontend:1.0.1}
+    container_name: fitlife_frontend
+
+    expose:
+      - "80"
+
+    restart: unless-stopped
+
+    networks:
+      - fitlife_internal
+
+
+  # LOKI: Modtager og gemmer logs fra microservices.
+  #
+  # Loki anvendes sammen med NLog og Grafana.
+  #
+  # Loki har ikke indbygget brugernavn/password-login.
+  # LOKI_USERNAME og LOKI_PASSWORD bruges derfor ikke
+  # direkte af denne Loki-container.
+  #
+  # Hvis NLog anvender HTTP Basic Authentication,
+  # skal der konfigureres en autentificerende proxy.
+
+  loki:
+    image: grafana/loki
+    container_name: fitlife_loki
+
+    expose:
+      - "3100"
+
+    command:
+      - -config.file=/etc/loki/local-config.yaml
+
+    volumes:
+      - loki_data:/loki
+
+    restart: unless-stopped
+
+    networks:
+      - fitlife_internal
+
+
+  # GRAFANA: Visualiserer logs fra Loki.
+  # Tilgængelig på: http://localhost:3000
+  # Loki datasource: http://loki:3100
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: fitlife_grafana
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD mangler}
+      GF_USERS_DEFAULT_THEME: dark
+
+    volumes:
+      - grafana_data:/var/lib/grafana
+
+    depends_on:
+      - loki
+
+    restart: unless-stopped
+
+    networks:
+      - fitlife_internal
+
+
+  # NGINX API GATEWAY: Fælles indgangspunkt til hele FitLife-platformen.
+  # Fordeler HTTP-trafik til:
+  # - Frontend
+  # - Identity
+  # - Hold
+  # - Medlemskab
+  # - Progression
+  #
+  # Lokal adgang:
+  # http://localhost:8088
+  # NGINX-konfiguration:
+  # Infrastructure/nginx/nginx.conf
+
+  nginx:
+    image: nginx:alpine
+    container_name: fitlife_nginx
+
+    ports:
+      - "8088:80"
+
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+
+    depends_on:
+      - frontend
+      - identity
+      - hold
+      - medlemskab
+      - progression
+
+    restart: unless-stopped
+
+    networks:
+      - fitlife_internal
+
+
+# DOCKER NETWORK
+# Alle containere kommunikerer gennem samme Docker-netværk.
+#
+# Interne adresser:
+# mongodb:27017
+# rabbitmq:5672
+# identity:8080
+# hold:8080
+# medlemskab:8080
+# progression:8080
+# loki:3100
+# frontend:80
+
+networks:
+  fitlife_internal:
+    driver: bridge
+
+
+# DOCKER VOLUMES
+# Data bevares ved: docker compose down
+#Data slettes ved: docker compose down -v
+
+volumes:
+  mongodb_data:
+  rabbitmq_data:
+  loki_data:
+  grafana_data:
