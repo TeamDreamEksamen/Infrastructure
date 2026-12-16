@@ -1,1 +1,33 @@
+services:
+  hold-service:
+    build:
+      context: ../Hold/HoldMicroservice   # mappen hvor Dockerfile ligger
+    container_name: hold-service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      MongoDb__ConnectionString: mongodb://admin:secret123@hold-db:27017
+      MongoDb__DatabaseName: HoldDb
+    ports:
+      - "5231:8080"        # .NET 9-imaget lytter på 8080 inde i containeren
+    depends_on:
+      hold-db:
+        condition: service_healthy
 
+  hold-db:
+    image: mongo:7.0         # mongo:latest (9.x) og 8.0 crasher på Docker Desktops kernel 7.0.x
+    container_name: mongoDbHold
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: secret123
+    ports:
+      - "27020:27017"      # 27018/27019 bruges af Progression/Medlemskab
+    volumes:
+      - mongo-hold-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  mongo-hold-data:
