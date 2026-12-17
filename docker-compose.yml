@@ -106,7 +106,7 @@ services:
   # Hold, Medlemskab og Progression.
 
   identity:
-    image: ${IDENTITY_IMAGE:-signe92/fitlife-identity:1.0.0}
+    image: ${IDENTITY_IMAGE:-sophkiesbye/fitlife-identity:1.0.5}
     container_name: fitlife_identity
 
     expose:
@@ -116,7 +116,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Development
 
-      MongoDb_ConnectionString: "mongodb://admin:secret123@mongodb:27017/?authSource=admin"
+      MongoDb__ConnectionString: "mongodb://admin:secret123@mongodb:27017/?authSource=admin"
       RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
 
       JwtSettings__Key: ${JWT_KEY:?JWT_KEY mangler}
@@ -159,7 +159,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Development
 
-      MongoDb_ConnectionString: "mongodb://admin:secret123@mongodb:27017/?authSource=admin"
+      MongoDb__ConnectionString: "mongodb://admin:secret123@mongodb:27017/?authSource=admin"
       MongoDb__DatabaseName: HoldDb
       
       RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
@@ -201,7 +201,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Development
 
-      MongoDb_ConnectionString: "mongodb://admin:secret123@mongodb:27017/?authSource=admin"
+      MongoDb__ConnectionString: "mongodb://admin:secret123@mongodb:27017/?authSource=admin"
       MongoDb__DatabaseName: FitLifeProgression
       
       RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
@@ -243,7 +243,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Development
 
-      MongoDb_ConnectionString: "mongodb://admin:secret123@mongodb:27017/?authSource=admin"
+      MongoDb__ConnectionString: "mongodb://admin:secret123@mongodb:27017/?authSource=admin"
       MongoDB__DatabaseName: FitLifeMedlemskab
 
       RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
