@@ -117,7 +117,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
 
       MongoDb__ConnectionString: "mongodb://admin:secret123@mongodb:27017/?authSource=admin"
-      RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
+      RabbitMQ__BrokerUri: "amqp://guest:guest@rabbitmq:5672/%2f"
 
       JwtSettings__Key: ${JWT_KEY:?JWT_KEY mangler}
       JwtSettings__Issuer: FitLife.Identity
