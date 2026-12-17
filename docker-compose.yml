@@ -27,6 +27,9 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?MONGO_ROOT_USER mangler}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD mangler}
+      
+    ports:
+      - "127.0.0.1:27017:27017"
 
     volumes:
       - mongodb_data:/data/db
@@ -113,7 +116,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Development
 
-      MongoDbSettings__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/FitLifeIdentity?authSource=admin"
+      MongoDb_ConnectionString: "mongodb://admin:secret123@mongodb:27017/?authSource=admin"
       RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
 
       JwtSettings__Key: ${JWT_KEY:?JWT_KEY mangler}
@@ -156,7 +159,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Development
 
-      MongoDb__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin"
+      MongoDb_ConnectionString: ""
       MongoDb__DatabaseName: HoldDb
       
       RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
@@ -198,7 +201,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Development
 
-      MongoDb__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin"
+      MongoDb_ConnectionString: "mongodb://admin:secret123@localhost:27017/?authSource=admin"
       MongoDb__DatabaseName: FitLifeProgression
       
       RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
@@ -230,7 +233,7 @@ services:
   # Database: FitLifeMedlemskab
 
   medlemskab:
-    image: ${MEDLEMSKAB_IMAGE:-sophkiesbye/fitlife-medlemskab:1.0.5}
+    image: ${MEDLEMSKAB_IMAGE:-sophkiesbye/fitlife-medlemskab:1.0.6}
     container_name: fitlife_medlemskab
 
     expose:
@@ -240,7 +243,7 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ASPNETCORE_ENVIRONMENT: Development
 
-      MongoDB__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin"
+      MongoDb_ConnectionString: "mongodb://admin:secret123@localhost:27017/?authSource=admin"
       MongoDB__DatabaseName: FitLifeMedlemskab
 
       RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
