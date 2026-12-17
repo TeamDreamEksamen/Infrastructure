@@ -106,8 +106,10 @@ services:
   # Hold, Medlemskab og Progression.
 
   identity:
-    image: ${IDENTITY_IMAGE:-sophkiesbye/fitlife-identity:1.0.5}
+    image: ${IDENTITY_IMAGE:-cornman00/fitlife-identity:1.0.7}
     container_name: fitlife_identity
+    
+
 
     expose:
       - "8080"
@@ -149,8 +151,9 @@ services:
   # Database: HoldDb
 
   hold:
-    image: ${HOLD_IMAGE:-sophkiesbye/fitlife-hold:1.0.4}
+    image: ${HOLD_IMAGE:-cornman00/fitlife-hold:1.0.7}
     container_name: fitlife_hold
+    
 
     expose:
       - "8080"
@@ -191,8 +194,11 @@ services:
   # Database: FitLifeProgression
 
   progression:
-    image: ${PROGRESSION_IMAGE:-sophkiesbye/fitlife-progression:1.0.1}
+    image: ${PROGRESSION_IMAGE:-cornman00/fitlife-progression:1.0.5}
     container_name: fitlife_progression
+    
+    
+    
 
     expose:
       - "8080"
@@ -233,9 +239,11 @@ services:
   # Database: FitLifeMedlemskab
 
   medlemskab:
-    image: ${MEDLEMSKAB_IMAGE:-sophkiesbye/fitlife-medlemskab:1.0.6}
+    image: ${MEDLEMSKAB_IMAGE:-cornman00/fitlife-medlemskab:1.0.10}
     container_name: fitlife_medlemskab
-
+    
+   
+    
     expose:
       - "8080"
 
@@ -291,8 +299,9 @@ services:
   # Forudsætter, at frontend-image lytter på port 80.
 
   frontend:
-    image: ${FRONTEND_IMAGE:-sophkiesbye/fitlife-frontend:1.0.2}
+    image: ${FRONTEND_IMAGE:-cornman00/fitlife-frontend:1.0.9}
     container_name: fitlife_frontend
+   
 
     expose:
       - "80"
