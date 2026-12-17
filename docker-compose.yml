@@ -109,7 +109,8 @@ services:
     image: ${IDENTITY_IMAGE:-cornman00/fitlife-identity:1.0.7}
     container_name: fitlife_identity
     
-
+    platform: 
+      linux/arm64
 
     expose:
       - "8080"
@@ -154,6 +155,8 @@ services:
     image: ${HOLD_IMAGE:-cornman00/fitlife-hold:1.0.7}
     container_name: fitlife_hold
     
+    platform: 
+      linux/arm64 
 
     expose:
       - "8080"
@@ -197,7 +200,8 @@ services:
     image: ${PROGRESSION_IMAGE:-cornman00/fitlife-progression:1.0.5}
     container_name: fitlife_progression
     
-    
+    platform: 
+      linux/arm64
     
 
     expose:
@@ -242,7 +246,8 @@ services:
     image: ${MEDLEMSKAB_IMAGE:-cornman00/fitlife-medlemskab:1.0.10}
     container_name: fitlife_medlemskab
     
-   
+    platform: 
+      linux/arm64
     
     expose:
       - "8080"
@@ -301,8 +306,10 @@ services:
   frontend:
     image: ${FRONTEND_IMAGE:-cornman00/fitlife-frontend:1.0.9}
     container_name: fitlife_frontend
-   
-
+    
+    platform: 
+      linux/arm64
+    
     expose:
       - "80"
 
