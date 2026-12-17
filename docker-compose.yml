@@ -110,7 +110,7 @@ services:
     container_name: fitlife_identity
     
     platform: 
-      linux/arm64
+      linux/amd64
 
     expose:
       - "8080"
@@ -156,7 +156,7 @@ services:
     container_name: fitlife_hold
     
     platform: 
-      linux/arm64 
+      linux/amd64
 
     expose:
       - "8080"
@@ -201,7 +201,7 @@ services:
     container_name: fitlife_progression
     
     platform: 
-      linux/arm64
+      linux/amd64
     
 
     expose:
@@ -247,7 +247,7 @@ services:
     container_name: fitlife_medlemskab
     
     platform: 
-      linux/arm64
+      linux/amd64
     
     expose:
       - "8080"
@@ -308,7 +308,7 @@ services:
     container_name: fitlife_frontend
     
     platform: 
-      linux/arm64
+      linux/amd64
     
     expose:
       - "80"
