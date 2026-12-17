@@ -60,7 +60,7 @@ services:
   # http://localhost:15672
 
   rabbitmq:
-    image: rabbitmq:3-management
+    image: rabbitmq:management
     container_name: fitlife_rabbitmq
 
     environment:
@@ -69,6 +69,7 @@ services:
 
     ports:
       - "127.0.0.1:15672:15672"
+      - "5672:5672"
 
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
@@ -113,6 +114,7 @@ services:
       ASPNETCORE_ENVIRONMENT: Development
 
       MongoDbSettings__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/FitLifeIdentity?authSource=admin"
+      RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
 
       JwtSettings__Key: ${JWT_KEY:?JWT_KEY mangler}
       JwtSettings__Issuer: FitLife.Identity
@@ -124,6 +126,8 @@ services:
 
     depends_on:
       mongodb:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
 
     restart: unless-stopped
@@ -154,6 +158,8 @@ services:
 
       MongoDb__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin"
       MongoDb__DatabaseName: HoldDb
+      
+      RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
 
       JwtSettings__Key: ${JWT_KEY}
       JwtSettings__Issuer: FitLife.Identity
@@ -162,12 +168,56 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
     restart: unless-stopped
 
     networks:
       - fitlife_internal
 
+
+
+  # PROGRESSION MICROSERVICE
+  # Håndterer:
+  # - Træningsregistrering
+  # - Træningshistorik
+  # - Progression
+  # - Personlige rekorder
+  #
+  # Database: FitLifeProgression
+
+  progression:
+    image: ${PROGRESSION_IMAGE:-sophkiesbye/fitlife-progression:1.0.1}
+    container_name: fitlife_progression
+
+    expose:
+      - "8080"
+
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Development
+
+      MongoDb__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin"
+      MongoDb__DatabaseName: FitLifeProgression
+      
+      RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
+
+      JwtSettings__Key: ${JWT_KEY}
+      JwtSettings__Issuer: FitLife.Identity
+      JwtSettings__Audience: FitLife
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+    networks:
+      - fitlife_internal
+        
 
   # MEDLEMSKAB MICROSERVICE
   # Håndterer:
@@ -204,43 +254,15 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-
-    restart: unless-stopped
-
-    networks:
-      - fitlife_internal
-
-
-  # PROGRESSION MICROSERVICE
-  # Håndterer:
-  # - Træningsregistrering
-  # - Træningshistorik
-  # - Progression
-  # - Personlige rekorder
-  #
-  # Database: FitLifeProgression
-
-  progression:
-    image: ${PROGRESSION_IMAGE:-sophkiesbye/fitlife-progression:1.0.1}
-    container_name: fitlife_progression
-
-    expose:
-      - "8080"
-
-    environment:
-      ASPNETCORE_URLS: http://+:8080
-      ASPNETCORE_ENVIRONMENT: Development
-
-      MongoDb__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin"
-      MongoDb__DatabaseName: FitLifeProgression
-
-      JwtSettings__Key: ${JWT_KEY}
-      JwtSettings__Issuer: FitLife.Identity
-      JwtSettings__Audience: FitLife
-
-    depends_on:
-      mongodb:
-        condition: service_healthy
+      hold:
+        condition: service_started
+        restart: true
+      progression:
+        condition: service_started
+        restart: true
+      identity:
+        condition: service_started
+        restart: true
 
     restart: unless-stopped
 
