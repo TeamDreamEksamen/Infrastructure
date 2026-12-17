@@ -314,9 +314,9 @@ services:
   loki:
     image: grafana/loki
     container_name: fitlife_loki
-
-    expose:
-      - "3100"
+    
+    ports:
+      - "3100:3100"
 
     command:
       - -config.file=/etc/loki/local-config.yaml
@@ -339,7 +339,7 @@ services:
     container_name: fitlife_grafana
 
     ports:
-      - "127.0.0.1:3000:3000"
+      - "3000:3000"
 
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
