@@ -230,7 +230,7 @@ services:
   # Database: FitLifeMedlemskab
 
   medlemskab:
-    image: ${MEDLEMSKAB_IMAGE:-sophkiesbye/fitlife-medlemskab:1.0.3}
+    image: ${MEDLEMSKAB_IMAGE:-sophkiesbye/fitlife-medlemskab:1.0.5}
     container_name: fitlife_medlemskab
 
     expose:
