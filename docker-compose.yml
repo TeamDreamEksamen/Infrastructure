@@ -142,7 +142,7 @@ services:
   # Database: HoldDb
 
   hold:
-    image: ${HOLD_IMAGE:-sophkiesbye/fitlife-hold:1.0.0}
+    image: ${HOLD_IMAGE:-sophkiesbye/fitlife-hold:1.0.3}
     container_name: fitlife_hold
 
     expose:
@@ -180,8 +180,7 @@ services:
   # Database: FitLifeMedlemskab
 
   medlemskab:
-    image: ${MEDLEMSKAB_IMAGE:-cornman00/fitlife-medlemskab:1.0.0}
-    platform: linux/amd64
+    image: ${MEDLEMSKAB_IMAGE:-sophkiesbye/fitlife-medlemskab:1.0.3}
     container_name: fitlife_medlemskab
 
     expose:
@@ -194,12 +193,16 @@ services:
       MongoDB__ConnectionString: "mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongodb:27017/?authSource=admin"
       MongoDB__DatabaseName: FitLifeMedlemskab
 
+      RabbitMQ__BrokerUri: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672"
+
       JwtSettings__Key: ${JWT_KEY}
       JwtSettings__Issuer: FitLife.Identity
       JwtSettings__Audience: FitLife
 
     depends_on:
       mongodb:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
 
     restart: unless-stopped
@@ -218,8 +221,7 @@ services:
   # Database: FitLifeProgression
 
   progression:
-    image: ${PROGRESSION_IMAGE:-cornman00/fitlife-progression:1.0.0}
-    platform: linux/amd64
+    image: ${PROGRESSION_IMAGE:-sophkiesbye/fitlife-progression:1.0.1}
     container_name: fitlife_progression
 
     expose:
@@ -264,7 +266,7 @@ services:
   # Forudsætter, at frontend-image lytter på port 80.
 
   frontend:
-    image: ${FRONTEND_IMAGE:-sophkiesbye/fitlife-frontend:1.0.1}
+    image: ${FRONTEND_IMAGE:-sophkiesbye/fitlife-frontend:1.0.2}
     container_name: fitlife_frontend
 
     expose:
